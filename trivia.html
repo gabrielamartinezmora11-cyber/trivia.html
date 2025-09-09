@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Trivia Web</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      margin: 0; padding: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      min-height: 100vh;
+    }
+    #game {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      max-width: 600px;
+      width: 90%;
+      text-align: center;
+    }
+    h1 { margin-bottom: 10px; }
+    .question { font-size: 1.2em; margin: 20px 0; }
+    .options button {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #e3e3e3;
+      cursor: pointer;
+      font-size: 1em;
+      transition: background 0.2s;
+    }
+    .options button:hover { background: #d3d3d3; }
+    .options button.correct { background: #4caf50; color: #fff; }
+    .options button.incorrect { background: #f44336; color: #fff; }
+    #timer { font-weight: bold; margin-top: 10px; }
+    #score { font-size: 1.3em; margin: 20px 0; }
+    #restart { padding: 10px 20px; font-size: 1em; cursor: pointer; border: none; border-radius: 8px; background: #2196f3; color: #fff; }
+  </style>
+</head>
+<body>
+  <div id="game">
+    <h1>Trivia</h1>
+    <div id="quiz"></div>
+    <div id="timer"></div>
+  </div>
+
+  <script>
+    const questions = [
+      {q:"¿Cuál es el planeta más grande del sistema solar?",o:["Tierra","Júpiter","Saturno","Marte"],a:1},
+      {q:"¿En qué año llegó el hombre a la Luna?",o:["1965","1969","1971","1975"],a:1},
+      {q:"¿Quién pintó la Mona Lisa?",o:["Miguel Ángel","Leonardo da Vinci","Picasso","Van Gogh"],a:1},
+      {q:"¿Cuál es la capital de Canadá?",o:["Toronto","Vancouver","Ottawa","Montreal"],a:2},
+      {q:"¿Quién escribió 'Cien años de soledad'?",o:["Mario Vargas Llosa","Pablo Neruda","Gabriel García Márquez","Isabel Allende"],a:2},
+      {q:"¿Qué elemento químico tiene el símbolo O?",o:["Oro","Oxígeno","Osmio","Oganesón"],a:1},
+      {q:"¿En qué país se originaron los Juegos Olímpicos?",o:["Grecia","Roma","China","Egipto"],a:0},
+      {q:"¿Cuál es el río más largo del mundo?",o:["Amazonas","Nilo","Yangtsé","Misisipi"],a:0},
+      {q:"¿Quién fue el primer presidente de EE.UU.?",o:["Abraham Lincoln","George Washington","Thomas Jefferson","John Adams"],a:1},
+      {q:"¿Cuál es el océano más grande?",o:["Atlántico","Índico","Pacífico","Ártico"],a:2},
+      {q:"¿Qué videojuego presenta a Mario y Luigi?",o:["Zelda","Metroid","Super Mario Bros","Sonic"],a:2},
+      {q:"¿Cuál es la capital de Australia?",o:["Sídney","Melbourne","Canberra","Brisbane"],a:2},
+      {q:"¿Quién descubrió la penicilina?",o:["Louis Pasteur","Alexander Fleming","Marie Curie","Isaac Newton"],a:1},
+      {q:"¿Cuál es el idioma más hablado en el mundo?",o:["Inglés","Mandarín","Español","Hindi"],a:1},
+      {q:"¿Qué gas respiramos principalmente?",o:["Oxígeno","Nitrógeno","Dióxido de carbono","Hidrógeno"],a:1},
+      {q:"¿Quién escribió 'Hamlet'?",o:["Cervantes","Shakespeare","Goethe","Dante"],a:1},
+      {q:"¿Cuál es el país con mayor población?",o:["India","China","EE.UU.","Rusia"],a:1},
+      {q:"¿Qué instrumento tiene 6 cuerdas normalmente?",o:["Violín","Guitarra","Piano","Arpa"],a:1},
+      {q:"¿En qué continente está Egipto?",o:["Asia","África","Europa","América"],a:1},
+      {q:"¿Qué científico propuso la teoría de la relatividad?",o:["Newton","Einstein","Tesla","Galileo"],a:1},
+      {q:"¿Cuál es el metal más ligero?",o:["Aluminio","Litio","Hierro","Mercurio"],a:1},
+      {q:"¿Cuál es el país más grande del mundo?",o:["China","EE.UU.","Rusia","Brasil"],a:2},
+      {q:"¿Qué película ganó el Oscar 1998 (Titanic)?",o:["Gladiador","Titanic","Forrest Gump","Matrix"],a:1},
+      {q:"¿Qué deporte practicaba Michael Jordan?",o:["Béisbol","Baloncesto","Fútbol","Hockey"],a:1},
+      {q:"¿Quién fue el creador de Facebook?",o:["Elon Musk","Mark Zuckerberg","Steve Jobs","Bill Gates"],a:1},
+      {q:"¿Qué número es primo?",o:["21","25","29","33"],a:2},
+      {q:"¿En qué país nació el tango?",o:["España","Argentina","México","Italia"],a:1},
+      {q:"¿Qué animal es el más rápido en tierra?",o:["León","Guepardo","Caballo","Tigre"],a:1},
+      {q:"¿Cuál es el hueso más largo del cuerpo humano?",o:["Fémur","Tibia","Radio","Húmero"],a:0},
+      {q:"¿En qué año comenzó la Segunda Guerra Mundial?",o:["1914","1939","1945","1929"],a:1},
+      {q:"¿Quién inventó la bombilla?",o:["Edison","Tesla","Bell","Franklin"],a:0},
+      {q:"¿Cuál es el país del sushi?",o:["China","Japón","Corea","Tailandia"],a:1},
+      {q:"¿Cuántos jugadores en un equipo de fútbol?",o:["9","10","11","12"],a:2},
+      {q:"¿Qué planeta es conocido como el planeta rojo?",o:["Venus","Marte","Saturno","Mercurio"],a:1},
+      {q:"¿En qué ciudad está la Torre Eiffel?",o:["Roma","Londres","París","Madrid"],a:2},
+      {q:"¿Qué moneda se usa en EE.UU.?",o:["Euro","Peso","Dólar","Libra"],a:2},
+      {q:"¿Qué animal pone huevos?",o:["Perro","Gato","Gallina","Caballo"],a:2},
+      {q:"¿En qué país se inventó la pizza?",o:["España","Italia","Francia","EE.UU."],a:1},
+      {q:"¿Cuál es el resultado de 9x9?",o:["81","72","99","90"],a:0},
+      {q:"¿Qué continente es también un país?",o:["Oceanía","Australia","África","Antártida"],a:1},
+      {q:"¿Qué tipo de animal es una ballena?",o:["Pez","Reptil","Mamífero","Anfibio"],a:2}
+    ];
+
+    let current = 0;
+    let score = 0;
+    let timeLeft = 15;
+    let timer;
+    let selectedQuestions = [];
+
+    function startGame() {
+      score = 0;
+      current = 0;
+      selectedQuestions = shuffle(questions).slice(0,20);
+      showQuestion();
+    }
+
+    function showQuestion() {
+      clearInterval(timer);
+      if (current >= selectedQuestions.length) {
+        document.getElementById("quiz").innerHTML =
+          `<div id="score">Puntaje final: ${score} / ${selectedQuestions.length}</div>
+           <button id="restart" onclick="startGame()">Reiniciar</button>`;
+        document.getElementById("timer").innerHTML = "";
+        return;
+      }
+
+      const q = selectedQuestions[current];
+      let optionsHtml = "";
+      q.o.forEach((opt, idx) => {
+        optionsHtml += `<button onclick="checkAnswer(this, ${idx})">${opt}</button>`;
+      });
+
+      document.getElementById("quiz").innerHTML =
+        `<div class="question">${q.q}</div>
+         <div class="options">${optionsHtml}</div>`;
+      timeLeft = 15;
+      document.getElementById("timer").innerText = "Tiempo: " + timeLeft + "s";
+      timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById("timer").innerText = "Tiempo: " + timeLeft + "s";
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          markIncorrect();
+        }
+      },1000);
+    }
+
+    function checkAnswer(btn, idx) {
+      clearInterval(timer);
+      const q = selectedQuestions[current];
+      const buttons = document.querySelectorAll(".options button");
+      buttons.forEach((b,i) => {
+        if (i === q.a) b.classList.add("correct");
+        else if (i === idx) b.classList.add("incorrect");
+        b.disabled = true;
+      });
+      if (idx === q.a) score++;
+      setTimeout(() => { current++; showQuestion(); }, 1500);
+    }
+
+    function markIncorrect() {
+      const q = selectedQuestions[current];
+      const buttons = document.querySelectorAll(".options button");
+      buttons.forEach((b,i) => {
+        if (i === q.a) b.classList.add("correct");
+        else b.classList.add("incorrect");
+        b.disabled = true;
+      });
+      setTimeout(() => { current++; showQuestion(); }, 1500);
+    }
+
+    function shuffle(arr) {
+      return arr.sort(() => Math.random() - 0.5);
+    }
+
+    startGame();
+  </script>
+</body>
+</html>
